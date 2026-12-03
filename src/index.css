@@ -1,0 +1,355 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============ Theme tokens (RGB triplets so Tailwind opacity works) ============
+   Solvera Retail brand palette, green-led: Emerald is the main color,
+   Deep Emerald is its dark partner (hovers, small text), Navy is the ink.
+   Light is the default. Dark follows the OS, or force it with
+   <html data-theme="dark"> / <html data-theme="light">.
+
+   Brand sheet:  Navy #10243B · Emerald #15966B · Deep Emerald #08734F
+                 Slate #64748B · Soft Background #F5F7F8 · White #FFFFFF */
+:root {
+  --color-charcoal: 16 36 59;        /* Navy #10243B - text / ink */
+  --color-charcoal-soft: 30 52 79;
+  --color-warmcream: 245 247 248;    /* Soft Background #F5F7F8 - page */
+  --color-ivory: 255 255 255;        /* White - cards / surfaces */
+  --color-olive: 21 150 107;         /* Emerald #15966B - MAIN color (buttons, active, accents) */
+  --color-olive-dark: 8 115 79;      /* Deep Emerald #08734F - hover, small text */
+  --color-softlime: 221 243 233;     /* emerald tint - soft fills, hovers */
+  --color-coral: 255 107 107;
+  --color-mist: 200 235 219;         /* top-left background glow */
+  --color-warn: 227 166 58;
+  --color-info: 75 143 226;
+  --shadow-soft: 0 8px 28px rgba(8, 115, 79, 0.10);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-charcoal: 230 242 236;
+    --color-charcoal-soft: 190 212 200;
+    --color-warmcream: 7 17 14;      /* deep green-black page */
+    --color-ivory: 14 29 24;         /* green-black surface */
+    --color-olive: 63 216 162;       /* light emerald - main color on dark */
+    --color-olive-dark: 45 190 140;
+    --color-softlime: 21 45 36;
+    --color-coral: 255 120 120;
+    --color-mist: 12 46 35;
+    --shadow-soft: none;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --color-charcoal: 230 242 236;
+  --color-charcoal-soft: 190 212 200;
+  --color-warmcream: 7 17 14;
+  --color-ivory: 14 29 24;
+  --color-olive: 63 216 162;
+  --color-olive-dark: 45 190 140;
+  --color-softlime: 21 45 36;
+  --color-coral: 255 120 120;
+  --color-mist: 12 46 35;
+  --shadow-soft: none;
+  color-scheme: dark;
+}
+
+/* ============ Hide Scrollbar ============ */
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ============ Base ============ */
+@layer base {
+  * {
+    @apply border-charcoal/10;
+  }
+  body {
+    @apply bg-warmcream font-body font-medium text-charcoal antialiased;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display;
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--color-olive));
+    outline-offset: 2px;
+  }
+  /* Saved-password autofill otherwise paints a blue-grey fill that clashes with the theme */
+  input:-webkit-autofill,
+  input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px rgb(var(--color-ivory)) inset;
+    -webkit-text-fill-color: rgb(var(--color-charcoal));
+    caret-color: rgb(var(--color-charcoal));
+    transition: background-color 9999s ease-out 0s;
+  }
+}
+
+/* ============ Reusable form + button classes ============ */
+@layer components {
+  /* Page background with the soft green glow. Use on the layout root
+     instead of bg-warmcream. */
+  .app-bg {
+    background-color: rgb(var(--color-warmcream));
+    background-image: radial-gradient(900px 520px at 8% -5%, rgb(var(--color-mist)), transparent 70%);
+    background-repeat: no-repeat;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-sm font-semibold text-charcoal;
+  }
+
+  .field-input {
+    @apply w-full rounded-field border border-charcoal/10 bg-ivory px-4 py-2.5 text-sm
+           placeholder:text-charcoal/40
+           focus:border-olive focus:outline-none focus:ring-2 focus:ring-olive/30;
+  }
+
+  .field-input:disabled {
+    @apply cursor-not-allowed bg-charcoal/5 text-charcoal/40;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-olive px-5 py-2.5 text-sm font-bold text-ivory
+           transition hover:bg-olive-dark
+           disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-charcoal/10
+           bg-ivory px-5 py-2.5 text-sm font-semibold text-charcoal
+           transition hover:bg-softlime
+           disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-coral px-5 py-2.5 text-sm font-bold text-ivory
+           transition hover:bg-coral/90
+           disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .badge {
+    @apply rounded-full px-2.5 py-1 text-xs font-semibold;
+  }
+
+  .badge-active {
+    @apply badge bg-softlime text-olive-dark;
+  }
+
+  .badge-inactive {
+    @apply badge bg-charcoal/10 text-charcoal/50;
+  }
+
+  .badge-neutral {
+    @apply badge bg-charcoal/5 text-charcoal/70;
+  }
+
+  .badge-warn {
+    @apply badge bg-warn/15 text-warn;
+  }
+
+  .badge-danger {
+    @apply badge bg-coral/15 text-coral;
+  }
+
+  .card {
+    @apply rounded-card border border-charcoal/10 bg-ivory p-6 shadow-soft transition;
+  }
+
+  .surface-card {
+    @apply rounded-card border border-charcoal/10 bg-ivory shadow-soft;
+  }
+
+  /* ---- Shell pieces (floating header, icon rail, flyout menu) ----
+     Blur is limited to these few surfaces on purpose; cards stay solid
+     so long lists stay fast on low-end tablets. */
+  .glass,
+  .pill-bar,
+  .rail,
+  .flyout {
+    @apply border border-charcoal/10 bg-ivory/80 shadow-soft backdrop-blur-xl;
+  }
+
+  .pill-bar {
+    @apply flex items-center gap-3 rounded-full px-2.5 py-2;
+  }
+
+  .rail {
+    @apply scrollbar-hide flex w-[60px] flex-none flex-col gap-1 overflow-y-auto rounded-[30px] p-[5px];
+  }
+
+  .rail-item {
+    @apply relative grid h-12 w-12 flex-none place-items-center rounded-full text-charcoal/55 transition
+           hover:bg-softlime hover:text-charcoal;
+  }
+
+  .rail-item.is-active,
+  .rail-item[aria-current="page"] {
+    @apply bg-olive text-ivory hover:bg-olive hover:text-ivory;
+  }
+
+  .flyout {
+    @apply w-56 rounded-3xl p-2.5;
+  }
+
+  .flyout-item {
+    @apply block w-full rounded-[0.875rem] px-3 py-2 text-left text-sm font-medium text-charcoal/60 transition
+           hover:bg-softlime hover:text-charcoal;
+  }
+
+  .flyout-item.is-active {
+    @apply bg-softlime font-bold text-olive-dark;
+  }
+
+  .pill-tabs {
+    @apply flex gap-0.5 rounded-full bg-softlime p-1;
+  }
+
+  .pill-tab {
+    @apply whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold text-charcoal/55 transition;
+  }
+
+  .pill-tab.is-active {
+    @apply bg-charcoal text-ivory;
+  }
+}
+
+/* ============ Loading overlay ============ */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6, 16, 12, 0.94);
+  backdrop-filter: blur(4px);
+  z-index: 9999;
+  transition: opacity 300ms ease-in-out;
+}
+/* Thermal receipt preview and print layout */
+.receipt-print-area { display: flex; justify-content: center; padding: 1rem; }
+.receipt-paper { box-sizing: border-box; width: 76mm; padding: 4mm; background: #fff; color: #111; font-family: "Plus Jakarta Sans", "Noto Sans Myanmar", sans-serif; }
+.receipt-paper * { color: inherit; }
+.receipt-paper[data-paper="58"] { width: 54mm; }
+.receipt-print-area[data-paper="58"] .receipt-paper { page: receipt58; width: 54mm; }
+@page { size: 80mm auto; margin: 2mm; }
+@page receipt58 { size: 58mm auto; margin: 2mm; }
+@media print {
+  body * { visibility: hidden !important; }
+  .receipt-print-area, .receipt-print-area * { visibility: visible !important; }
+  .receipt-print-area { position: absolute; inset: 0; display: block; margin: 0; padding: 0; }
+  .receipt-paper { width: 76mm; padding: 2mm; box-shadow: none; }
+  .receipt-print-area[data-paper="58"] .receipt-paper { width: 54mm; }
+  .receipt-actions { display: none !important; }
+}
+
+/* ============ Receipt: always light (paper look) ============
+   The on-screen receipt preview and the printed page must always look like
+   light paper with dark ink, even when the app is in dark mode. We re-pin the
+   theme tokens to their LIGHT (:root) values INSIDE #receipt-print only, so the
+   rest of the app keeps following the theme (OS dark or data-theme="dark").
+   Tailwind utilities resolve rgb(var(--color-X) / <alpha-value>), so pinning the
+   variables here makes text-charcoal, border-charcoal/10, text-coral, etc. all
+   resolve to their light values within the receipt. */
+#receipt-print {
+  --color-charcoal: 16 36 59;
+  --color-charcoal-soft: 30 52 79;
+  --color-warmcream: 245 247 248;
+  --color-ivory: 255 255 255;
+  --color-olive: 21 150 107;
+  --color-olive-dark: 8 115 79;
+  --color-softlime: 221 243 233;
+  --color-coral: 255 107 107;
+  --color-mist: 200 235 219;
+  --color-warn: 227 166 58;
+  --color-info: 75 143 226;
+  --shadow-soft: 0 8px 28px rgba(8, 115, 79, 0.10);
+  background-color: #fff;
+  color: rgb(var(--color-charcoal));
+  color-scheme: light;
+}
+@media print {
+  /* The global thermal-receipt print rule sets
+     `body * { visibility: hidden !important }`, which would hide #receipt-print
+     (it is not .receipt-print-area). Re-show it with !important so only the
+     receipt prints. */
+  #receipt-print,
+  #receipt-print * {
+    visibility: visible !important;
+  }
+  /* Force white paper; the token pin above keeps the ink dark. The token pin is
+     media-independent, so it still overrides prefers-color-scheme: dark during
+     print. */
+  #receipt-print {
+    background-color: #fff !important;
+  }
+}
+
+/* ============ Custom Scrollbar Styling ============ */
+/* Webkit browsers (Chrome, Safari, Edge) */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgb(var(--color-warmcream));
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--color-olive-dark));
+  border-radius: 999px;
+  border: 2px solid rgb(var(--color-warmcream));
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--color-olive));
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--color-olive-dark)) rgb(var(--color-warmcream));
+}
+
+/* Dark theme scrollbar */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    ::-webkit-scrollbar-track {
+      background: rgb(var(--color-warmcream));
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgb(var(--color-olive));
+      border-color: rgb(var(--color-warmcream));
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgb(var(--color-softlime));
+    }
+    * {
+      scrollbar-color: rgb(var(--color-olive)) rgb(var(--color-warmcream));
+    }
+  }
+}
+
+:root[data-theme="dark"] {
+  ::-webkit-scrollbar-track {
+    background: rgb(var(--color-warmcream));
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--color-olive));
+    border-color: rgb(var(--color-warmcream));
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--color-softlime));
+  }
+  * {
+    scrollbar-color: rgb(var(--color-olive)) rgb(var(--color-warmcream));
+  }
+}

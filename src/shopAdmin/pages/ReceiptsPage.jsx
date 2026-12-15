@@ -4,6 +4,7 @@ import { Search, FileText, Printer, Calendar, ChevronLeft, ChevronRight } from "
 import apiService from "../../services/api";
 import { formatMMK, tenderLabel, tenderTypeFromName } from "../../utils/currency";
 import { useAuth } from "../../contexts/AuthContext";
+import { usePermissions } from "../../hooks/usePermissions";
 
 function money(n) {
   return `${formatMMK(n, "en")} / ${formatMMK(n, "mm")}`;
@@ -11,6 +12,7 @@ function money(n) {
 
 export default function ReceiptsPage() {
   const { token } = useAuth();
+  const { isUnrestricted } = usePermissions();
   const { accountCode } = useParams();
   const { id } = useParams();
   const navigate = useNavigate();
@@ -19,6 +21,19 @@ export default function ReceiptsPage() {
   const [page, setPage] = useState(1);
   const [lastPage, setLastPage] = useState(1);
   const [search, setSearch] = useState("");
+  const [branches, setBranches] = useState([]);
+  const [branchFilter, setBranchFilter] = useState("");
+
+  // Owners can narrow receipts to one branch; staff are locked server-side.
+  useEffect(() => {
+    if (!isUnrestricted) return;
+    apiService.getBranches(token)
+      .then((res) => {
+        const list = res?.branches ?? res?.data ?? (Array.isArray(res) ? res : []);
+        setBranches(list.filter((b) => b.is_active !== false && b.is_active !== 0));
+      })
+      .catch(() => {});
+  }, [token, isUnrestricted]);
 
   useEffect(() => {
     async function fetchReceipts() {
@@ -26,6 +41,7 @@ export default function ReceiptsPage() {
       try {
         const params = { page };
         if (search) params.q = search;
+        if (branchFilter) params.branch_id = branchFilter;
         const data = await apiService.getReceipts(token, params);
         setReceipts(data.data || []);
         setLastPage(data.last_page || 1);
@@ -36,7 +52,7 @@ export default function ReceiptsPage() {
       }
     }
     fetchReceipts();
-  }, [token, page, search]);
+  }, [token, page, search, branchFilter]);
 
   // If this is the detail page with an ID, show detail view
   if (id) {
@@ -49,9 +65,9 @@ export default function ReceiptsPage() {
         <h1 className="font-display text-2xl font-semibold text-charcoal">Receipts</h1>
       </div>
 
-      {/* Search */}
-      <div className="mb-6">
-        <div className="relative">
+      {/* Search + branch filter */}
+      <div className="mb-6 flex items-center gap-3">
+        <div className="relative flex-1">
           <Search
             size={18}
             className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-charcoal/40"
@@ -63,6 +79,19 @@ export default function ReceiptsPage() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
+        {isUnrestricted && branches.length > 1 && (
+          <select
+            className="field-input w-auto"
+            value={branchFilter}
+            onChange={(e) => { setBranchFilter(e.target.value); setPage(1); }}
+            aria-label="Filter by branch"
+          >
+            <option value="">All Branches</option>
+            {branches.map((b) => (
+              <option key={b.id} value={b.id}>{b.name}</option>
+            ))}
+          </select>
+        )}
       </div>
 
       {/* Receipts Table */}

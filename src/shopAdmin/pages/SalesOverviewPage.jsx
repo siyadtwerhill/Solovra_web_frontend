@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { ArrowRight, Calendar, DollarSign, Receipt, RefreshCw, ShoppingCart, TrendingUp } from "lucide-react";
 import apiService from "../../services/api";
 import { useAuth } from "../../contexts/AuthContext";
+import { usePermissions } from "../../hooks/usePermissions";
 
 const formatMoney = (n) => (n == null ? "0 MMK" : `${Number(n).toLocaleString("en-US")} MMK`);
 const formatCount = (n) => Number(n || 0).toLocaleString("en-US");
@@ -17,19 +18,33 @@ function formatWhen(value) {
 
 export default function SalesOverviewPage() {
   const { token, logout } = useAuth();
+  const { isUnrestricted } = usePermissions();
   const { pathname } = useLocation();
   const accountCode = pathname.split("/")[1];
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [updatedAt, setUpdatedAt] = useState(null);
+  const [branches, setBranches] = useState([]);
+  const [branchFilter, setBranchFilter] = useState("");
+
+  // Owners can scope the overview to one branch; staff are locked server-side.
+  useEffect(() => {
+    if (!isUnrestricted) return;
+    apiService.getBranches(token)
+      .then((res) => {
+        const list = res?.branches ?? res?.data ?? (Array.isArray(res) ? res : []);
+        setBranches(list.filter((b) => b.is_active !== false && b.is_active !== 0));
+      })
+      .catch(() => {});
+  }, [token, isUnrestricted]);
 
   // Keeps the previous numbers on screen while refreshing, so the page doesn't flash empty.
   const loadOverview = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      setData(await apiService.getSalesOverview(token));
+      setData(await apiService.getSalesOverview(token, branchFilter ? { branch_id: branchFilter } : {}));
       setUpdatedAt(new Date());
     } catch (err) {
       setError(err.status === 403 ? "You don't have permission to view these sales." : err.message);
@@ -38,7 +53,7 @@ export default function SalesOverviewPage() {
     } finally {
       setLoading(false);
     }
-  }, [token, logout]);
+  }, [token, branchFilter, logout]);
 
   useEffect(() => {
     // Fetch the current permission-scoped sales summary when the session changes.
@@ -64,6 +79,19 @@ export default function SalesOverviewPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
+          {isUnrestricted && branches.length > 1 && (
+            <select
+              className="field-input"
+              value={branchFilter}
+              onChange={(e) => setBranchFilter(e.target.value)}
+              aria-label="Filter by branch"
+            >
+              <option value="">All Branches</option>
+              {branches.map((b) => (
+                <option key={b.id} value={b.id}>{b.name}</option>
+              ))}
+            </select>
+          )}
           <button type="button" onClick={loadOverview} disabled={loading} className="btn-secondary inline-flex items-center gap-2">
             <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
             {loading ? "Refreshing…" : "Refresh"}

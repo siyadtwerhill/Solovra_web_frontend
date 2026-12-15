@@ -176,7 +176,7 @@ export default function PosPage() {
           const result = await apiService.completeSale(token, sale.payload);
           setApiUnavailable(false);
           await offlineSaleQueue.remove(sale.id);
-          setRecoveryMessage(`Recovered queued sale${result?.receipt?.number ? ` ${result.receipt.number}` : ` #${result?.id ?? ""}`}.`);
+          setRecoveryMessage(`Recovered queued sale${result?.receipt?.receipt_number ? ` ${result.receipt.receipt_number}` : ` #${result?.id ?? ""}`}.`);
         } catch (syncError) {
           if (syncError.status && syncError.status >= 400 && syncError.status < 500) {
             sale.status = "needs_attention";

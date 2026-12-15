@@ -869,8 +869,9 @@ class ApiService {
   }
 
   // ---- Sales ----
-  getSalesOverview(token) {
-    return this.#authedRequest(token, '/sales/overview');
+  getSalesOverview(token, params = {}) {
+    const qs = new URLSearchParams(params).toString();
+    return this.#authedRequest(token, `/sales/overview${qs ? `?${qs}` : ''}`);
   }
   getSales(token, params = {}) {
     const qs = new URLSearchParams(params).toString();

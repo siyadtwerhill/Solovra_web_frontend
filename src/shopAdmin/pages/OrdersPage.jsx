@@ -10,7 +10,7 @@ export default function OrdersPage() {
   const { token, logout } = useAuth();
   const { alert, prompt } = useDialog();
   const navigate = useNavigate();
-  const { can } = usePermissions();
+  const { can, isUnrestricted } = usePermissions();
   const location = useLocation();
   const { pathname } = location;
   const accountCode = pathname.split('/')[1];
@@ -19,13 +19,29 @@ export default function OrdersPage() {
   const [error, setError] = useState(null);
   const [search, setSearch] = useState(location.state?.highlightSaleId ? String(location.state.highlightSaleId) : "");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [branches, setBranches] = useState([]);
+  const [branchFilter, setBranchFilter] = useState("");
   const [selectedSale, setSelectedSale] = useState(null);
   const [showDetail, setShowDetail] = useState(false);
+
+  // Owners can narrow the order list to one branch; staff are locked server-side.
+  useEffect(() => {
+    if (!isUnrestricted) return;
+    apiService.getBranches(token)
+      .then((res) => {
+        const list = res?.branches ?? res?.data ?? (Array.isArray(res) ? res : []);
+        setBranches(list.filter((b) => b.is_active !== false && b.is_active !== 0));
+      })
+      .catch(() => {});
+  }, [token, isUnrestricted]);
 
   const loadSales = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await apiService.getSales(token, statusFilter === "all" ? {} : { status: statusFilter });
+      const params = {};
+      if (statusFilter !== "all") params.status = statusFilter;
+      if (branchFilter) params.branch_id = branchFilter;
+      const data = await apiService.getSales(token, params);
       setSales(data.data ?? data);
       setError(null);
     } catch (err) {
@@ -34,7 +50,7 @@ export default function OrdersPage() {
     } finally {
       setLoading(false);
     }
-  }, [token, statusFilter, logout]);
+  }, [token, statusFilter, branchFilter, logout]);
 
   useEffect(() => {
     // Fetch the current permission-scoped order list when its filter changes.
@@ -98,6 +114,19 @@ export default function OrdersPage() {
           </div>
           <div className="flex items-center gap-2">
             <Filter size={18} className="text-charcoal/40" />
+            {isUnrestricted && branches.length > 1 && (
+              <select
+                className="field-input"
+                value={branchFilter}
+                onChange={(e) => setBranchFilter(e.target.value)}
+                aria-label="Filter by branch"
+              >
+                <option value="">All Branches</option>
+                {branches.map((b) => (
+                  <option key={b.id} value={b.id}>{b.name}</option>
+                ))}
+              </select>
+            )}
             <select
               className="field-input"
               value={statusFilter}

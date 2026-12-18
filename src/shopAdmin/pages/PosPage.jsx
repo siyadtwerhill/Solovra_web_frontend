@@ -797,7 +797,6 @@ export default function PosPage() {
   const statusTone = offlineSelling
     ? "border-amber-500/30 bg-amber-500/10 text-amber-900"
     : "border-emerald-500/20 bg-emerald-500/5 text-charcoal";
-  const noBranch = inventoryBranch.needsSelection || !inventoryBranch.valid;
   const canSell = can("sales.pos.create");
 
   return (

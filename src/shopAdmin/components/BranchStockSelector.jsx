@@ -1,7 +1,9 @@
 export default function BranchStockSelector({ inventoryBranch, allowAll = false, label = "Stock branch" }) {
   const { branches, branchId, setBranchId, loading, isFixed, error } = inventoryBranch;
 
-  if (!inventoryBranch.branchModeEnabled) return null;
+  // Show whenever the shop actually has multiple branches, even if the plan's
+  // branch mode flag is off (e.g. branches created before a downgrade).
+  if (!inventoryBranch.branchModeEnabled && branches.length <= 1) return null;
 
   if (isFixed) {
     return (
